@@ -131,13 +131,10 @@ const { github, email, linkedin, cv } = site.links;
 
     <div class="container hero__grid">
       <div class="hero__copy">
-        {site.availability && (
-          <p class="badge"><span class="badge__dot" aria-hidden="true"></span>{site.availability}</p>
-        )}
-        <h1 id="titulo" class="grad">Erick Bellido: construyo sistemas <em class="serif">de punta a punta</em>, del requisito al despliegue</h1>
+        <h1 id="titulo" class="grad">{site.name}</h1>
         <p class="lead">
           Soy desarrollador de software enfocado en soluciones en la nube AWS y automatizaciones IA.
-          Trabajo sobre todo con Python y TypeScript: levanto requisitos, modelo la base de datos, desarrollo el
+          Trabajo sobre todo con Python, TypeScript y Next.js: levanto requisitos, modelo la base de datos, desarrollo el
           backend y el frontend, pruebo y documento.
         </p>
         <div class="actions">
