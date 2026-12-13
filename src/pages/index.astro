@@ -8,6 +8,8 @@ import dashboard from '../assets/panalogix/dashboard.png';
 import publicar from '../assets/panalogix/publicaciones.png';
 import fmDashboard from '../assets/firemonitor/dashboard.png';
 import fmAlarmas from '../assets/firemonitor/alarmas.png';
+import rpMapa from '../assets/reportes/mapa.jpg';
+import rpRiesgo from '../assets/reportes/riesgo.jpg';
 
 const ficha = [
   { k: 'Formación', v: 'Último año de Desarrollo y Gestión de Software, Universidad Tecnológica de Panamá. Capítulo de Honor.' },
@@ -37,9 +39,9 @@ const principios = [
 
 const habilidades = [
   { area: 'Backend y APIs', base: true, items: ['Python', 'FastAPI', 'Flask', 'C#', 'TypeScript', 'APIs REST', 'Webhooks'] },
-  { area: 'Frontend', base: true, items: ['Next.js', 'React', 'Vue.js', 'HTML y CSS responsive'] },
-  { area: 'Bases de datos', base: true, items: ['PostgreSQL', 'PostGIS', 'MySQL', 'SQL Server', 'Supabase', 'Drizzle ORM'] },
-  { area: 'Nube y contenedores', items: ['AWS: Lambda, SQS, API Gateway, S3, RDS, KMS, SAM', 'Docker', 'Docker Compose', 'Git y GitHub'] },
+  { area: 'Frontend', base: true, items: ['Next.js', 'React', 'Vue.js', 'MapLibre', 'HTML y CSS responsive'] },
+  { area: 'Bases de datos', base: true, items: ['PostgreSQL', 'PostGIS', 'MySQL', 'SQL Server', 'Supabase', 'Neon', 'Drizzle ORM'] },
+  { area: 'Nube y contenedores', items: ['AWS: Lambda, SQS, API Gateway, S3, RDS, KMS, SAM, Amplify', 'Google Cloud Run', 'Docker', 'Docker Compose', 'Git y GitHub'] },
   { area: 'IA', items: ['Claude (Anthropic) integrado en productos', 'automatizaciones', 'Claude code', 'Copilot'] },
   { area: 'Calidad y seguridad', items: ['pytest', 'node:test', 'Pruebas de contrato', 'Idempotencia', 'JWT'] },
   { area: 'IoT', items: ['ESP32', 'MQTT con TLS', 'ThingsBoard'] },
@@ -47,12 +49,6 @@ const habilidades = [
 ];
 
 const otros = [
-  {
-    name: 'APISystemReport',
-    text: 'API geoespacial de reportes ciudadanos de incidentes, como baches o fallas de infraestructura, con cuatro capas GeoJSON.',
-    stack: ['FastAPI', 'asyncpg', 'PostGIS'],
-    repo: 'https://github.com/erickAlejandr0/APISystemReport',
-  },
   {
     name: 'APITourInPanama',
     text: 'Backend de una app móvil turística con 12 endpoints REST y búsqueda por radio geográfico.',
@@ -244,7 +240,7 @@ const { github, email, linkedin, cv } = site.links;
     <div class="container">
       <div class="section-head">
         <h2 id="proyectos-t" class="grad">Proyectos destacados</h2>
-        <p class="muted">Un marketplace de fletes, el servicio que verifica a sus transportistas y un sistema IoT que vigila el riesgo de incendio.</p>
+        <p class="muted">Un marketplace de fletes, el servicio que verifica a sus transportistas, un sistema IoT que vigila el riesgo de incendio y un mapa ciudadano de incidentes.</p>
       </div>
 
       <div class="features">
@@ -334,6 +330,39 @@ const { github, email, linkedin, cv } = site.links;
               </figure>
               <figure class="shot shot--b">
                 <Image src={fmAlarmas} alt="Lista de alarmas activas por severidad en ThingsBoard" widths={[320, 640]} sizes="(min-width: 960px) 320px, 60vw" />
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature feature--flip">
+          <div class="feature__text">
+            <h3>Sistema de Reportes</h3>
+            <p class="feature__tagline">Mapa ciudadano de incidentes en Panamá</p>
+            <p>
+              La gente reporta baches, fallas de servicios y problemas ambientales sobre un mapa y todos los ven casi en tiempo real.
+              Incluye moderación, envío de reportes a instituciones y una predicción de zonas de riesgo.
+            </p>
+            <ul class="chips" aria-label="Tecnologías">
+              <li>Next.js</li>
+              <li>FastAPI</li>
+              <li>PostgreSQL y PostGIS</li>
+              <li>MapLibre</li>
+              <li>Cloud Run</li>
+              <li>AWS Amplify</li>
+            </ul>
+            <div class="actions">
+              <a class="btn btn--ghost" href={href('proyectos/reportes/')}>Ver el proyecto <Icon name="chevron" /></a>
+              <a class="btn btn--ghost" href="https://github.com/erickAlejandr0/Sistema-de-Reportes" rel="noopener"><Icon name="github" /> Repositorio</a>
+            </div>
+          </div>
+          <div class="feature__media">
+            <div class="shots">
+              <figure class="shot shot--a">
+                <Image src={rpMapa} alt="Mapa de Panamá con reportes agrupados por categoría, filtros de tiempo y clima de la zona" widths={[440, 880]} sizes="(min-width: 960px) 360px, 70vw" />
+              </figure>
+              <figure class="shot shot--b">
+                <Image src={rpRiesgo} alt="Mapa de la ciudad de Panamá con zonas de riesgo en amarillo y naranja" widths={[320, 640]} sizes="(min-width: 960px) 320px, 60vw" />
               </figure>
             </div>
           </div>
