@@ -1,0 +1,386 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../data/site';
+import lista from '../../assets/vencimientos/lista.png';
+import errores from '../../assets/vencimientos/errores.png';
+import graficos from '../../assets/vencimientos/graficos.png';
+
+const stack = ['Python 3.12', 'Streamlit', 'pandas', 'openpyxl', 'Altair', 'Docker', 'Azure Container Apps', 'GitHub Actions', 'GitHub Container Registry', 'pytest'];
+
+const seguridad = [
+  'Solo se aceptan archivos .xlsx, con límites de 5 MB, 50 MB descomprimido, 5.000 filas y 50 columnas. Se revisa el tamaño descomprimido antes de abrir el libro.',
+  'La lectura de XML usa defusedxml, y las dependencias están fijadas en un archivo de bloqueo.',
+  'Los textos se escapan para que no se ejecuten como fórmulas, tanto en el informe como en las descargas de las tablas.',
+  'Los errores no muestran trazas, las estadísticas de uso de Streamlit están desactivadas y el contenedor corre con un usuario sin privilegios.',
+  'La app no guarda el archivo: se procesa en memoria durante la sesión. Aun así viaja al servidor para procesarse, y la demo es pública y sin inicio de sesión, por eso solo debe usarse con datos ficticios.',
+];
+
+const calidad = [
+  'Un solo comando, verify.sh, encadena ruff, pytest con cobertura mínima del 90 %, bandit, pip-audit y una revisión de que no haya archivos sensibles en git.',
+  'Las pruebas cubren las reglas, la lectura de Excel, el informe y la interfaz con el probador de Streamlit: 34 pruebas y 98 % de cobertura.',
+  'La integración continua corre esa verificación en cada pull request y en cada push a main. Si pasa, construye la imagen de Docker y la publica en GitHub Container Registry.',
+  'La actualización de Azure es manual, con una revisión nueva a partir de la etiqueta del commit.',
+];
+
+const decisiones = [
+  {
+    title: 'Streamlit, sin una API aparte',
+    text: 'Hoy no hay otros clientes, así que una API separada solo sumaría piezas. Como las reglas están en una capa que no depende de la interfaz, se podrían exponer después sin reescribirlas.',
+  },
+  {
+    title: 'Sin base de datos',
+    text: 'Por alcance y por costo, el Excel de la persona es el registro. La consecuencia es clara: la app no recuerda nada entre sesiones.',
+  },
+  {
+    title: 'Sin recordatorios automáticos',
+    text: 'Se dejaron fuera de la primera versión para mantener el alcance pequeño. A cambio, hay que abrir la app para revisar.',
+  },
+  {
+    title: 'De 0 a 1 réplica en Azure',
+    text: 'Limita el consumo y el costo. La contrapartida es el arranque en frío: la primera visita puede tardar unos segundos.',
+  },
+  {
+    title: 'La fecha se evalúa con la hora de Panamá',
+    text: 'El servidor puede estar en otra zona horaria, así que el estado de cada registro se calcula con la fecha de Panamá y el informe lleva su fecha de corte.',
+  },
+];
+---
+
+<Base
+  title="Fire Expiry Tracker: control de vencimientos de protección contra incendios | Erick Bellido"
+  description="Aplicación en Python y Streamlit que, a partir de un Excel, muestra qué extintores, detectores y certificaciones están vencidos o por vencer: arquitectura, capas, seguridad, calidad y pantallas."
+>
+  <section class="pagehead">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="container">
+      <div class="pagehead__grid">
+        <div class="pagehead__copy">
+          <a class="crumb" href={href('#proyectos')}><Icon name="chevron" /> Proyectos</a>
+          <h1 class="grad">Fire Expiry Tracker</h1>
+          <p class="lead">
+            Control de vencimientos de protección contra incendios: a partir de un archivo de Excel, la app muestra qué extintores,
+            detectores y certificaciones están vencidos, cuáles vencen pronto y quién es responsable de cada uno, y permite descargar un informe.
+          </p>
+          <ul class="chips" aria-label="Tecnologías">
+            {stack.map((s) => <li>{s}</li>)}
+          </ul>
+          <div class="actions">
+            <a class="btn btn--primary" href="https://fire-expiry-tracker.happydesert-5dfbeb9b.eastus.azurecontainerapps.io/" rel="noopener">Ver la aplicación <Icon name="arrow-up-right" /></a>
+            <a class="btn btn--ghost" href="https://github.com/erickAlejandr0/Fire-expiry-tracker" rel="noopener"><Icon name="github" /> Repositorio</a>
+          </div>
+          <p class="muted">La primera visita puede tardar unos segundos. Usa solo datos ficticios.</p>
+        </div>
+        <figure class="shot">
+          <Image src={lista} alt="Pantalla de la app con datos de ejemplo: totales de vencidos, por vencer y vigentes, filtros y una tabla ordenada por urgencia" widths={[640, 960, 1400]} sizes="(min-width: 960px) 520px, 100vw" loading="eager" />
+        </figure>
+      </div>
+      <dl class="meta">
+        <div>
+          <dt>Tipo</dt>
+          <dd>Aplicación web de datos: carga de Excel, validación, tablero e informe</dd>
+        </div>
+        <div>
+          <dt>Origen</dt>
+          <dd>Proyecto personal, desarrollado en solitario</dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd>Versión 1 desplegada; falta validarla con usuarios</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="doc"><div class="container">
+    <section class="block" aria-labelledby="que-es">
+      <h2 id="que-es" class="grad">Qué hace</h2>
+      <div class="prose">
+        <p>
+          Está pensada para bodegas, propiedades horizontales, locales comerciales y quienes les dan mantenimiento, con Panamá como primer
+          contexto. La persona descarga una plantilla de Excel, anota sus equipos y certificaciones con su fecha de vencimiento y su
+          responsable, y la sube.
+        </p>
+        <p>
+          La app clasifica cada registro como vencido, por vencer (de 0 a 60 días) o vigente, permite filtrar por sede, tipo, estado y
+          responsable, grafica los vencimientos de los próximos 12 meses y el estado por sede, y genera un informe en Excel que respeta
+          los filtros. También tiene un modo de demostración con datos ficticios.
+        </p>
+        <p>
+          Apoya la gestión interna: no certifica el cumplimiento de ninguna norma ni reemplaza una inspección o un sistema de alarma, y
+          así lo dice en pantalla.
+        </p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="arquitectura" style="scroll-margin-top: 5rem">
+      <h2 id="arquitectura" class="grad">Arquitectura</h2>
+      <div class="prose">
+        <p>
+          Es un solo servicio y no usa base de datos. La persona sube el archivo por HTTPS a una aplicación Streamlit que corre en un
+          contenedor de Azure Container Apps, y la app lo procesa en memoria durante la sesión y devuelve estados, gráficos e informe.
+          Cada cambio en main pasa por la verificación en GitHub Actions y publica una imagen en GitHub Container Registry, desde donde se
+          actualiza el servicio.
+        </p>
+      </div>
+      <div class="diagram" tabindex="0" role="region" aria-label="Diagrama de arquitectura de Fire Expiry Tracker (desplazable)">
+        <svg viewBox="0 0 1110 430" role="img" aria-labelledby="fe-t fe-d" xmlns="http://www.w3.org/2000/svg">
+          <title id="fe-t">Arquitectura de Fire Expiry Tracker</title>
+          <desc id="fe-d">
+            La persona sube un archivo .xlsx por HTTPS a una aplicación Streamlit en Azure Container Apps, que lo procesa en memoria y
+            devuelve los resultados. No hay base de datos: el Excel de la persona es el registro. Un push a main activa GitHub Actions,
+            que verifica el código y publica la imagen en GitHub Container Registry. La actualización del servicio en Azure es manual.
+          </desc>
+          <defs>
+            <marker id="fe-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M1,1 9,5 1,9" fill="none" stroke="#BDBFC2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
+
+          <!-- Zonas -->
+          <rect x="14" y="48" width="230" height="160" rx="20" fill="#D9A441" fill-opacity="0.05" stroke="#D9A441" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="6 5" />
+          <text x="30" y="75" fill="#D9A441" font-size="14" font-weight="600" font-family="Oxanium Variable, system-ui, sans-serif">Persona usuaria</text>
+
+          <rect x="340" y="48" width="460" height="160" rx="20" fill="#668BC4" fill-opacity="0.05" stroke="#668BC4" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="6 5" />
+          <text x="358" y="75" fill="#A9C1E6" font-size="14" font-weight="600" font-family="Oxanium Variable, system-ui, sans-serif">Azure Container Apps</text>
+
+          <rect x="846" y="48" width="250" height="160" rx="20" fill="#8E9299" fill-opacity="0.05" stroke="#8E9299" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="6 5" />
+          <text x="864" y="75" fill="#BDBFC2" font-size="14" font-weight="600" font-family="Oxanium Variable, system-ui, sans-serif">Sin base de datos</text>
+
+          <rect x="14" y="252" width="1082" height="164" rx="20" fill="#7F9FD0" fill-opacity="0.05" stroke="#7F9FD0" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="6 5" />
+          <text x="30" y="279" fill="#A9C1E6" font-size="14" font-weight="600" font-family="Oxanium Variable, system-ui, sans-serif">GitHub: verificación y entrega</text>
+
+          <!-- Conexiones -->
+          <g fill="none" stroke="#BDBFC2" stroke-opacity="0.8" stroke-width="1.6" marker-end="url(#fe-arr)">
+            <path d="M228,128 L354,128" />
+            <path d="M354,168 L230,168" />
+            <path d="M206,330 L264,330" />
+            <path d="M576,330 L634,330" />
+            <path d="M760,300 L760,194" stroke-dasharray="5 5" />
+          </g>
+
+          <g font-size="13" fill="#A7AAB0" font-family="Oxanium Variable, system-ui, sans-serif">
+            <text x="292" y="118" text-anchor="middle">sube .xlsx</text>
+            <text x="292" y="190" text-anchor="middle">resultados</text>
+            <text x="772" y="236">actualización manual</text>
+          </g>
+
+          <!-- Nodos -->
+          <g font-family="Oxanium Variable, system-ui, sans-serif">
+            <g>
+              <rect x="30" y="94" width="198" height="100" rx="14" fill="#1F232B" stroke="#D9A441" stroke-width="1.8" />
+              <text x="44" y="122" fill="#F1EFE9" font-size="15.5" font-weight="600">Navegador</text>
+              <text x="44" y="146" fill="#A7AAB0" font-size="13">Descarga la plantilla</text>
+              <text x="44" y="166" fill="#A7AAB0" font-size="13">Sube su Excel</text>
+              <text x="44" y="186" fill="#A7AAB0" font-size="13">Ve el tablero y el informe</text>
+            </g>
+            <g>
+              <rect x="356" y="94" width="428" height="100" rx="14" fill="#1F232B" stroke="#668BC4" stroke-width="1.8" />
+              <text x="370" y="122" fill="#F1EFE9" font-size="15.5" font-weight="600">Aplicación Streamlit</text>
+              <text x="370" y="146" fill="#A7AAB0" font-size="13">Python 3.12 en un contenedor Docker, de 0 a 1 réplica</text>
+              <text x="370" y="166" fill="#A7AAB0" font-size="13">Usuario sin privilegios y estadísticas de uso desactivadas</text>
+              <text x="370" y="186" fill="#A7AAB0" font-size="13">El archivo vive solo en la memoria de la sesión</text>
+            </g>
+            <g>
+              <rect x="862" y="94" width="218" height="100" rx="14" fill="#1F232B" stroke="#8E9299" stroke-width="1.8" stroke-dasharray="6 5" />
+              <text x="876" y="122" fill="#F1EFE9" font-size="15.5" font-weight="600">El Excel es el registro</text>
+              <text x="876" y="146" fill="#A7AAB0" font-size="13">No se guarda nada</text>
+              <text x="876" y="166" fill="#A7AAB0" font-size="13">entre sesiones</text>
+            </g>
+            <g>
+              <rect x="30" y="300" width="176" height="96" rx="14" fill="#1F232B" stroke="#8E9299" stroke-width="1.8" />
+              <text x="44" y="328" fill="#F1EFE9" font-size="15.5" font-weight="600">Push a main</text>
+              <text x="44" y="352" fill="#A7AAB0" font-size="13">Los pull requests</text>
+              <text x="44" y="372" fill="#A7AAB0" font-size="13">también se verifican</text>
+            </g>
+            <g>
+              <rect x="264" y="300" width="312" height="96" rx="14" fill="#1F232B" stroke="#7F9FD0" stroke-width="1.8" />
+              <text x="278" y="328" fill="#F1EFE9" font-size="15.5" font-weight="600">GitHub Actions: verificar</text>
+              <text x="278" y="352" fill="#A7AAB0" font-size="13">ruff, pytest con cobertura de 90 % o más</text>
+              <text x="278" y="372" fill="#A7AAB0" font-size="13">bandit, pip-audit y archivos sensibles</text>
+            </g>
+            <g>
+              <rect x="634" y="300" width="300" height="96" rx="14" fill="#1F232B" stroke="#7F9FD0" stroke-width="1.8" />
+              <text x="648" y="328" fill="#F1EFE9" font-size="15.5" font-weight="600">Imagen de Docker</text>
+              <text x="648" y="352" fill="#A7AAB0" font-size="13">Se construye y se publica en</text>
+              <text x="648" y="372" fill="#A7AAB0" font-size="13">GitHub Container Registry</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <ul class="legend" aria-label="Leyenda del diagrama">
+        <li style="--c:#D9A441"><i></i>Cliente</li>
+        <li style="--c:#668BC4"><i></i>Servicio en la nube</li>
+        <li style="--c:#7F9FD0"><i></i>Verificación y entrega</li>
+        <li style="--c:#8E9299"><i></i>Sin estado</li>
+        <li class="legend__line"><i></i>Línea punteada: paso manual</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="capas">
+      <h2 id="capas" class="grad">Capas del código</h2>
+      <div class="prose">
+        <p>
+          El código separa lo que decide de lo que muestra y de lo que toca archivos. Las reglas viven en una capa que no conoce
+          Streamlit ni openpyxl, así que se pueden probar sin interfaz y reutilizar si algún día hace falta una API.
+        </p>
+      </div>
+      <div class="diagram" tabindex="0" role="region" aria-label="Diagrama de capas del código (desplazable)">
+        <svg viewBox="0 0 1110 440" role="img" aria-labelledby="fc-t fc-d" xmlns="http://www.w3.org/2000/svg">
+          <title id="fc-t">Capas del código de Fire Expiry Tracker</title>
+          <desc id="fc-d">
+            El archivo app.py usa la capa de interfaz y la capa de adaptadores. La interfaz usa los adaptadores y las reglas de negocio.
+            Los adaptadores, que leen y escriben Excel, usan las reglas de negocio. Las reglas de negocio no dependen de ninguna otra capa.
+          </desc>
+          <defs>
+            <marker id="fc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M1,1 9,5 1,9" fill="none" stroke="#BDBFC2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
+
+          <g fill="none" stroke="#BDBFC2" stroke-opacity="0.8" stroke-width="1.6" marker-end="url(#fc-arr)">
+            <path d="M470,98 C470,132 330,122 330,158" />
+            <path d="M640,98 C640,132 780,122 780,158" />
+            <path d="M472,214 L578,214" />
+            <path d="M300,272 C300,306 440,296 440,332" />
+            <path d="M810,272 C810,306 670,296 670,332" />
+          </g>
+          <g font-size="13" fill="#A7AAB0" font-family="Oxanium Variable, system-ui, sans-serif">
+            <text x="525" y="204" text-anchor="middle">usa</text>
+          </g>
+
+          <g font-family="Oxanium Variable, system-ui, sans-serif">
+            <g>
+              <rect x="380" y="30" width="350" height="68" rx="14" fill="#1F232B" stroke="#D9A441" stroke-width="1.8" />
+              <text x="396" y="58" fill="#F1EFE9" font-size="15.5" font-weight="600">app.py</text>
+              <text x="396" y="80" fill="#A7AAB0" font-size="13">Plantilla, carga y modo de demostración</text>
+            </g>
+            <g>
+              <rect x="120" y="160" width="352" height="112" rx="14" fill="#1F232B" stroke="#668BC4" stroke-width="1.8" />
+              <text x="136" y="190" fill="#F1EFE9" font-size="15.5" font-weight="600">src/ui</text>
+              <text x="136" y="214" fill="#A7AAB0" font-size="13">Pantallas: totales, filtros,</text>
+              <text x="136" y="234" fill="#A7AAB0" font-size="13">tabla y gráficos</text>
+            </g>
+            <g>
+              <rect x="578" y="160" width="352" height="112" rx="14" fill="#1F232B" stroke="#7F9FD0" stroke-width="1.8" />
+              <text x="594" y="190" fill="#F1EFE9" font-size="15.5" font-weight="600">src/adapters</text>
+              <text x="594" y="214" fill="#A7AAB0" font-size="13">Excel: plantilla, lectura</text>
+              <text x="594" y="234" fill="#A7AAB0" font-size="13">del archivo e informe</text>
+            </g>
+            <g>
+              <rect x="230" y="334" width="650" height="84" rx="14" fill="#1F232B" stroke="#8FB0DA" stroke-width="1.8" />
+              <text x="246" y="364" fill="#F1EFE9" font-size="15.5" font-weight="600">src/core</text>
+              <text x="246" y="388" fill="#A7AAB0" font-size="13">Validación, estados, filtros, conteos y datos de ejemplo.</text>
+              <text x="246" y="406" fill="#A7AAB0" font-size="13">No depende de Streamlit ni de openpyxl.</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <ul class="legend" aria-label="Leyenda del diagrama">
+        <li style="--c:#D9A441"><i></i>Entrada</li>
+        <li style="--c:#668BC4"><i></i>Interfaz</li>
+        <li style="--c:#7F9FD0"><i></i>Adaptadores</li>
+        <li style="--c:#8FB0DA"><i></i>Reglas de negocio</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="validacion">
+      <h2 id="validacion" class="grad">Validación que explica cómo corregir</h2>
+      <div class="prose">
+        <p>
+          Cada fila y cada columna se validan por separado: campos obligatorios, tipo permitido, fechas de celda o en formato dd/mm/aaaa,
+          correo válido y código que no se repite dentro de una sede. Los nombres de columna toleran mayúsculas, acentos y espacios.
+        </p>
+        <p>
+          Si una fila falla, la app no se detiene: muestra las filas válidas, avisa cuántas quedaron fuera de los totales y lista
+          qué corregir en cada una.
+        </p>
+      </div>
+      <div class="gallery">
+        <figure class="gallery__wide">
+          <div class="shot">
+            <Image src={errores} alt="Archivo con cuatro filas con errores: la app muestra la tabla de cómo corregir cada una y los totales de las filas válidas" widths={[800, 1200, 1400]} sizes="(min-width: 820px) 832px, 100vw" />
+          </div>
+          <figcaption>Un archivo de prueba con cuatro filas con errores: la fecha, el responsable vacío, el correo, el código repetido y el tipo.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="resultados">
+      <h2 id="resultados" class="grad">Estados, filtros y gráficos</h2>
+      <div class="prose">
+        <p>
+          El estado se muestra con icono y texto, no solo con color. Cada gráfico tiene debajo una tabla con las mismas cifras, y los
+          gráficos no usan zoom para no atrapar el desplazamiento en el celular.
+        </p>
+      </div>
+      <div class="gallery">
+        <figure class="gallery__wide">
+          <div class="shot">
+            <Image src={graficos} alt="Pestaña de gráficos con los vencimientos de los próximos 12 meses y el estado por sede, cada uno con su tabla" widths={[800, 1200, 1400]} sizes="(min-width: 820px) 832px, 100vw" />
+          </div>
+          <figcaption>Vencimientos de los próximos 12 meses y estado por sede, con el informe descargable al final.</figcaption>
+        </figure>
+      </div>
+      <p class="muted gallery__note">Las capturas usan datos ficticios.</p>
+    </section>
+
+    <section class="block" aria-labelledby="seguridad">
+      <h2 id="seguridad" class="grad">Seguridad y privacidad</h2>
+      <div class="prose">
+        <p>
+          La app recibe archivos de personas desconocidas y los abre en el servidor, así que las defensas van sobre el archivo mismo y
+          sobre lo que se vuelve a escribir.
+        </p>
+      </div>
+      <ul class="points">
+        {seguridad.map((p) => <li>{p}</li>)}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="calidad">
+      <h2 id="calidad" class="grad">Calidad y entrega</h2>
+      <div class="prose">
+        <p>
+          El proyecto se construyó por fases, con historias de usuario numeradas y una verificación al cierre de cada fase.
+        </p>
+      </div>
+      <ul class="points">
+        {calidad.map((p) => <li>{p}</li>)}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="decisiones">
+      <h2 id="decisiones" class="grad">Decisiones de diseño</h2>
+      <div class="decisions">
+        {decisiones.map((d) => (
+          <div>
+            <h3>{d.title}</h3>
+            <p>{d.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="estado">
+      <h2 id="estado" class="grad">Estado y lo que falta</h2>
+      <div class="prose">
+        <p>
+          La versión 1 está desplegada y lo que sigue es probarla con personas que lleven estos controles, para saber si la plantilla y
+          los estados les sirven. Quedaron fuera de esta versión los recordatorios automáticos, el inicio de sesión y la base de datos.
+        </p>
+      </div>
+    </section>
+
+    <section class="block" aria-label="Más proyectos" style="padding-bottom: clamp(4rem, 8vw, 6rem)">
+      <div class="nextlink">
+        <div>
+          <h2>Más proyectos</h2>
+          <p>Panalogix, el Sistema de Verificación Documental, el Sistema de Monitoreo de Incendios y el Sistema de Reportes, además de otros trabajos.</p>
+        </div>
+        <a class="btn btn--primary" href={href('#proyectos')}>Ver proyectos <Icon name="chevron" /></a>
+      </div>
+    </section>
+  </div></div>
+</Base>

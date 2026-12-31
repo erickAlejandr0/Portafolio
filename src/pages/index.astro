@@ -10,6 +10,8 @@ import fmDashboard from '../assets/firemonitor/dashboard.png';
 import fmAlarmas from '../assets/firemonitor/alarmas.png';
 import rpMapa from '../assets/reportes/mapa.jpg';
 import rpRiesgo from '../assets/reportes/riesgo.jpg';
+import feLista from '../assets/vencimientos/lista.png';
+import feErrores from '../assets/vencimientos/errores.png';
 
 const ficha = [
   { k: 'Formación', v: 'Último año de Desarrollo y Gestión de Software, Universidad Tecnológica de Panamá. Capítulo de Honor.' },
@@ -39,11 +41,11 @@ const principios = [
 
 const habilidades = [
   { area: 'Backend y APIs', base: true, items: ['Python', 'FastAPI', 'Flask', 'C#', 'TypeScript', 'APIs REST', 'Webhooks'] },
-  { area: 'Frontend', base: true, items: ['Next.js', 'React', 'Vue.js', 'MapLibre', 'HTML y CSS responsive'] },
+  { area: 'Frontend', base: true, items: ['Next.js', 'React', 'Vue.js', 'MapLibre', 'Streamlit', 'HTML y CSS responsive'] },
   { area: 'Bases de datos', base: true, items: ['PostgreSQL', 'PostGIS', 'MySQL', 'SQL Server', 'Supabase', 'Neon', 'Drizzle ORM'] },
-  { area: 'Nube y contenedores', items: ['AWS: Lambda, SQS, API Gateway, S3, RDS, KMS, SAM, Amplify', 'Google Cloud Run', 'Docker', 'Docker Compose', 'Git y GitHub'] },
+  { area: 'Nube y contenedores', items: ['AWS: Lambda, SQS, API Gateway, S3, RDS, KMS, SAM, Amplify', 'Google Cloud Run', 'Azure Container Apps', 'Docker', 'Docker Compose', 'Git y GitHub', 'GitHub Actions'] },
   { area: 'IA', items: ['Claude (Anthropic) integrado en productos', 'automatizaciones', 'Claude code', 'Copilot'] },
-  { area: 'Calidad y seguridad', items: ['pytest', 'node:test', 'Pruebas de contrato', 'Idempotencia', 'JWT'] },
+  { area: 'Calidad y seguridad', items: ['pytest', 'node:test', 'Pruebas de contrato', 'Idempotencia', 'JWT', 'ruff', 'bandit', 'pip-audit'] },
   { area: 'IoT', items: ['ESP32', 'MQTT con TLS', 'ThingsBoard'] },
   { area: 'Ingeniería y gestión', items: ['Levantamiento de requisitos', 'Casos de uso', 'UML', 'BPMN', 'C4 y 4+1', 'Scrum', 'Jira', 'PMI CAPM en preparación'] },
 ];
@@ -237,7 +239,7 @@ const { github, email, linkedin, cv } = site.links;
     <div class="container">
       <div class="section-head">
         <h2 id="proyectos-t" class="grad">Proyectos destacados</h2>
-        <p class="muted">Un marketplace de fletes, el servicio que verifica a sus transportistas, un sistema IoT que vigila el riesgo de incendio y un mapa ciudadano de incidentes.</p>
+        <p class="muted">Un marketplace de fletes, el servicio que verifica a sus transportistas, un sistema IoT que vigila el riesgo de incendio, un mapa ciudadano de incidentes y un control de vencimientos de protección contra incendios.</p>
       </div>
 
       <div class="features">
@@ -360,6 +362,39 @@ const { github, email, linkedin, cv } = site.links;
               </figure>
               <figure class="shot shot--b">
                 <Image src={rpRiesgo} alt="Mapa de la ciudad de Panamá con zonas de riesgo en amarillo y naranja" widths={[320, 640]} sizes="(min-width: 960px) 320px, 60vw" />
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="feature__text">
+            <h3>Fire Expiry Tracker</h3>
+            <p class="feature__tagline">Control de vencimientos de protección contra incendios</p>
+            <p>
+              Con un archivo de Excel, la app muestra qué extintores, detectores y certificaciones están vencidos o por vencer y quién es
+              responsable de cada uno, con filtros, gráficos e informe descargable. Un solo servicio, sin base de datos.
+            </p>
+            <ul class="chips" aria-label="Tecnologías">
+              <li>Python</li>
+              <li>Streamlit</li>
+              <li>openpyxl</li>
+              <li>Docker</li>
+              <li>Azure Container Apps</li>
+              <li>GitHub Actions</li>
+            </ul>
+            <div class="actions">
+              <a class="btn btn--ghost" href={href('proyectos/fire-expiry-tracker/')}>Ver el proyecto <Icon name="chevron" /></a>
+              <a class="btn btn--ghost" href="https://github.com/erickAlejandr0/Fire-expiry-tracker" rel="noopener"><Icon name="github" /> Repositorio</a>
+            </div>
+          </div>
+          <div class="feature__media">
+            <div class="shots">
+              <figure class="shot shot--a">
+                <Image src={feLista} alt="Pantalla de la app con datos de ejemplo: totales de vencidos, por vencer y vigentes y una tabla ordenada por urgencia" widths={[440, 880]} sizes="(min-width: 960px) 360px, 70vw" />
+              </figure>
+              <figure class="shot shot--b">
+                <Image src={feErrores} alt="Validación de un archivo con filas con errores y la tabla de cómo corregir cada una" widths={[320, 640]} sizes="(min-width: 960px) 320px, 60vw" />
               </figure>
             </div>
           </div>

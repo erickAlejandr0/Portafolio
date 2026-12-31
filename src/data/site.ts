@@ -5,7 +5,7 @@ export const site = {
   name: 'Erick Bellido',
   title: 'Erick Bellido, desarrollador de software',
   description:
-    'Portafolio de Erick Bellido, desarrollador de software en Panamá: backend y full stack con Python y TypeScript, arquitectura en AWS e IA aplicada. Proyectos: Panalogix, Sistema de Verificación Documental, Sistema de Monitoreo de Incendios y Sistema de Reportes.',
+    'Portafolio de Erick Bellido, desarrollador de software en Panamá: backend y full stack con Python y TypeScript, arquitectura en AWS e IA aplicada. Proyectos: Panalogix, Sistema de Verificación Documental, Sistema de Monitoreo de Incendios, Sistema de Reportes y Fire Expiry Tracker.',
   // Texto de la insignia del inicio. Vacío = no se muestra.
   availability: 'Disponible desde enero de 2027',
   links: {
